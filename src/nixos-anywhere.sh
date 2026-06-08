@@ -33,6 +33,7 @@ phases[reboot]=1
 hardwareConfigBackend=none
 hardwareConfigPath=
 sshPrivateKeyFile=
+sshPublicKeyFile=
 if [ -t 0 ]; then # stdin is a tty, we allow interactive input to ssh i.e. passwords
   sshTtyParam="-t"
 else
@@ -231,6 +232,10 @@ parseArgs() {
       ;;
     -i)
       sshPrivateKeyFile=$2
+      shift
+      ;;
+    --ssh-public-key)
+      sshPublicKeyFile=$2
       shift
       ;;
     -p | --ssh-port)
@@ -540,7 +545,11 @@ uploadSshKey() {
     echo "Warning: Could not create $HOME/.ssh, using temporary directory: $sshCopyHome"
   fi
 
-  if [[ -n ${sshPrivateKeyFile} ]]; then
+  if [[ -n ${sshPublicKeyFile} ]]; then
+    cp "$sshPublicKeyFile" "$tempDir/nixos-anywhere"
+    # .pub file is needed for ssh-copy-id
+    cp "$sshPublicKeyFile" "$tempDir/nixos-anywhere.pub"
+  elif [[ -n ${sshPrivateKeyFile} ]]; then
     cp "$sshPrivateKeyFile" "$tempDir/nixos-anywhere"
     ssh-keygen -y -f "$tempDir/nixos-anywhere" >"$tempDir/nixos-anywhere.pub"
   else
